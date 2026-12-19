@@ -106,7 +106,14 @@ textarea{resize:vertical}
 .sum{display:grid;gap:6px;background:var(--pink);border-radius:14px;padding:14px}
 .sum div{display:flex;justify-content:space-between;gap:12px}
 .sum .tot{font-weight:900;font-size:20px;border-top:2px solid var(--line);padding-top:6px;color:var(--red2)}
-#feeHowBox{white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px}
+#payPage{display:none}body.paying #payPage{display:block}
+body.paying header,body.paying .how,body.paying #list,body.paying #admin,body.paying .note{display:none!important}
+.pp{max-width:640px;display:grid;gap:16px}
+.pp>button{justify-self:start}
+.step{border:2px solid var(--line);border-radius:18px;padding:16px;display:grid;gap:10px}
+.step h3{margin:0;font-size:18px}
+.ppb{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:999px;background:#0070e0;color:#fff;font-weight:700;text-decoration:none;justify-self:start}
+.ppb:hover{background:#005ea6}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:999px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:calc(100% - 32px);text-align:center}
 #toast.on{opacity:1}
 #status{font-size:14px;color:var(--mute);margin:0 0 12px}
@@ -121,6 +128,13 @@ textarea{resize:vertical}
  <select id="lang" aria-label="Language">
   <option value="zh">简体中文</option><option value="en">English</option><option value="es">Español</option><option value="ja">日本語</option><option value="ko">한국어</option>
  </select></div></nav>
+<section class="band" id="payPage">
+ <div class="wrap pp">
+  <button type="button" class="ghost small" id="ppBack" data-i="back"></button>
+  <h2 data-i="payPageT"></h2>
+  <div id="ppBody" class="pp"></div>
+ </div>
+</section>
 <header class="band">
  <div class="wrap">
   <div>
@@ -203,6 +217,7 @@ textarea{resize:vertical}
    <div><strong id="fConf">–</strong><span data-i="feeConf"></span></div>
   </div>
   <label><span data-i="adminHow"></span><small data-i="adminHowHint"></small><textarea id="feeHow" rows="3" maxlength="300"></textarea></label>
+  <label><span data-i="adminPP"></span><small data-i="adminPPHint"></small><input id="feePP" maxlength="100" autocomplete="off" placeholder="janedoe / name@example.com"></label>
   <button class="pri" type="button" id="saveFee" data-i="save"></button>
  </div>
 </section>
@@ -226,7 +241,8 @@ textarea{resize:vertical}
    <label><span data-i="fCat"></span><select id="nCat"></select></label>
   </div>
   <label><span data-i="fStory"></span><small data-i="fStoryHint"></small><textarea id="nStory" rows="4" maxlength="800" required></textarea></label>
-  <label><span data-i="fPay"></span><small data-i="fPayHint"></small><textarea id="nPay" rows="3" maxlength="400" required></textarea></label>
+  <label><span data-i="fPay"></span><small data-i="fPayHint"></small><textarea id="nPay" rows="3" maxlength="400"></textarea></label>
+  <label><span data-i="fPaypal"></span><small data-i="fPaypalHint"></small><input id="nPaypal" maxlength="100" autocomplete="off" placeholder="janedoe / name@example.com"></label>
   <label><span data-i="fContact"></span><small data-i="fContactHint"></small><input id="nContact" maxlength="100"></label>
   <label class="chk"><input id="nAnon" type="checkbox"><span data-i="fAnon"></span></label>
   <p class="err" id="err" role="alert"></p>
@@ -237,22 +253,6 @@ textarea{resize:vertical}
  </form>
 </dialog>
 
-<dialog id="dlgPay" aria-labelledby="pT">
- <form id="formPay" method="dialog">
-  <h2 id="pT" data-i="pTitle"></h2>
-  <div class="sum">
-   <div><span data-i="pItem"></span><span id="pItem"></span></div>
-   <div><span data-i="pFee"></span><span id="pFee"></span></div>
-   <div class="tot"><span data-i="pTotal"></span><span id="pTotal"></span></div>
-  </div>
-  <div><b data-i="pFeeHow"></b><div id="feeHowBox" class="pay"></div></div>
-  <label class="chk" id="feeChkL"><input id="feeChk" type="checkbox"><span id="feeChkT"></span></label>
-  <div class="dbtn">
-   <button type="button" class="sec" id="cancelPay" data-i="cancel"></button>
-   <button type="submit" class="pri" data-i="pOk"></button>
-  </div>
- </form>
-</dialog>
 
 <dialog id="dlg2" aria-labelledby="d2T">
  <form id="form2" method="dialog">
@@ -374,6 +374,13 @@ es:{signIn:'Entrar con Google',signOut:'Cerrar sesión',needSignIn:'Primero inic
 ja:{signIn:'Google でログイン',signOut:'ログアウト',needSignIn:'先に Google でログインしてください',errLogin:'先に Google でログインしてください',needLogin:'先に Google でログインしてください',notConfigured:'まだ Firebase に接続されていません。README を見て firebase-config.js を設定してください。',yourId:'あなたのユーザー ID：{id}',timeout:'タイムアウトしました。再読み込みしてください。'},
 ko:{signIn:'Google로 로그인',signOut:'로그아웃',needSignIn:'먼저 Google로 로그인하세요',errLogin:'먼저 Google로 로그인하세요',needLogin:'먼저 Google로 로그인하세요',notConfigured:'아직 Firebase에 연결되지 않았습니다. README를 보고 firebase-config.js를 채우세요.',yourId:'내 사용자 ID: {id}',timeout:'시간 초과. 새로고침하세요.'}};
 for(const k in X)Object.assign(T[k],X[k]);
+const X2={
+zh:{goPay:'去付款',payPageT:'付款',back:'返回心愿墙',step1:'第一步：把物品的钱付给发布者',ppBtn:'用 PayPal 付 {x}',step1None:'发布者没有填 PayPal，请按下面的方式付款：',step2:'第二步：付 1% 平台手续费',ppFeeBtn:'用 PayPal 付手续费 {f}',step3:'第三步：付完后点这里',payNotFound:'找不到这条需要，可能已被删除。',payNotYours:'这条需要已经被别人认领了。',ppNote:'付款在 PayPal 官网完成，钱直接到对方账户，平台不经手物品的钱。',fPay:'其他付款方式或收货信息',fPaypal:'PayPal（推荐）',fPaypalHint:'你的 PayPal.me 用户名或 PayPal 邮箱，帮付人可以一键付款（会公开显示）',adminPP:'平台 PayPal',adminPPHint:'PayPal.me 用户名或 PayPal 邮箱，帮付人用它一键付手续费',errPaypal:'PayPal 格式不对：请填 PayPal.me 用户名（如 janedoe）或邮箱',errFill:'请填完必填项，并至少填写 PayPal 或其他付款方式',toClaimed:'认领成功！请在这个页面完成付款'},
+en:{goPay:'Pay now',payPageT:'Payment',back:'Back to the wall',step1:'Step 1: pay the poster for the item',ppBtn:'Pay {x} with PayPal',step1None:'The poster didn\'t add PayPal. Pay this way:',step2:'Step 2: pay the 1% platform fee',ppFeeBtn:'Pay the {f} fee with PayPal',step3:'Step 3: when you\'re done, tap here',payNotFound:'This need wasn\'t found. It may have been deleted.',payNotYours:'Someone else already claimed this need.',ppNote:'Payment happens on PayPal\'s own site and goes straight to the recipient; the platform never holds the item money.',fPay:'Other ways to pay, or delivery details',fPaypal:'PayPal (recommended)',fPaypalHint:'Your PayPal.me username or PayPal email, so donors can pay in one tap (shown publicly)',adminPP:'Platform PayPal',adminPPHint:'PayPal.me username or PayPal email donors use to pay the fee',errPaypal:'PayPal format looks wrong: enter a PayPal.me username (e.g. janedoe) or an email',errFill:'Fill in the required fields and add PayPal or another way to pay',toClaimed:'Claimed! Finish paying on this page'},
+es:{goPay:'Pagar',payPageT:'Pago',back:'Volver al muro',step1:'Paso 1: paga el artículo a quien lo publicó',ppBtn:'Pagar {x} con PayPal',step1None:'No añadió PayPal. Paga de esta forma:',step2:'Paso 2: paga la comisión del 1 %',ppFeeBtn:'Pagar la comisión de {f} con PayPal',step3:'Paso 3: cuando termines, pulsa aquí',payNotFound:'No se encontró esta necesidad. Quizá se eliminó.',payNotYours:'Otra persona ya la reservó.',ppNote:'El pago se hace en la web de PayPal y llega directo a la persona; la plataforma no toca el dinero del artículo.',fPay:'Otras formas de pago o datos de envío',fPaypal:'PayPal (recomendado)',fPaypalHint:'Tu usuario de PayPal.me o tu correo de PayPal, para pagar con un toque (público)',adminPP:'PayPal de la plataforma',adminPPHint:'Usuario de PayPal.me o correo de PayPal para cobrar la comisión',errPaypal:'Formato de PayPal no válido: usa un usuario de PayPal.me (p. ej. janedoe) o un correo',errFill:'Completa los campos obligatorios y añade PayPal u otra forma de pago',toClaimed:'¡Reservada! Completa el pago en esta página'},
+ja:{goPay:'支払う',payPageT:'お支払い',back:'ウォールに戻る',step1:'ステップ 1：投稿者に品物の代金を支払う',ppBtn:'PayPal で {x} を支払う',step1None:'投稿者は PayPal を登録していません。次の方法で支払ってください：',step2:'ステップ 2：1% の手数料を支払う',ppFeeBtn:'PayPal で手数料 {f} を支払う',step3:'ステップ 3：支払いが済んだらここを押す',payNotFound:'見つかりません。削除された可能性があります。',payNotYours:'ほかの人がすでに引き受けています。',ppNote:'支払いは PayPal の公式サイトで行われ、相手に直接届きます。品物の代金をプラットフォームが預かることはありません。',fPay:'ほかの支払い方法・配送先',fPaypal:'PayPal（おすすめ）',fPaypalHint:'PayPal.me のユーザー名か PayPal のメール。支援者がワンタップで支払えます（公開されます）',adminPP:'プラットフォームの PayPal',adminPPHint:'手数料を受け取る PayPal.me ユーザー名か PayPal メール',errPaypal:'PayPal の形式が正しくありません。PayPal.me ユーザー名（例：janedoe）かメールを入力してください',errFill:'必須項目を入力し、PayPal かほかの支払い方法を書いてください',toClaimed:'引き受けました！このページで支払いを完了してください'},
+ko:{goPay:'결제하기',payPageT:'결제',back:'소원 벽으로',step1:'1단계: 게시자에게 물건 값 결제',ppBtn:'PayPal로 {x} 결제',step1None:'게시자가 PayPal을 적지 않았습니다. 이 방법으로 결제하세요:',step2:'2단계: 1% 플랫폼 수수료 결제',ppFeeBtn:'PayPal로 수수료 {f} 결제',step3:'3단계: 결제를 마쳤으면 여기를 누르세요',payNotFound:'찾을 수 없습니다. 삭제되었을 수 있습니다.',payNotYours:'이미 다른 분이 맡았습니다.',ppNote:'결제는 PayPal 공식 사이트에서 이루어지고 상대에게 바로 갑니다. 플랫폼은 물건 값을 맡지 않습니다.',fPay:'다른 결제 방법 또는 배송 정보',fPaypal:'PayPal (추천)',fPaypalHint:'PayPal.me 사용자 이름 또는 PayPal 이메일. 후원자가 한 번에 결제할 수 있습니다 (공개됨)',adminPP:'플랫폼 PayPal',adminPPHint:'수수료를 받을 PayPal.me 사용자 이름 또는 PayPal 이메일',errPaypal:'PayPal 형식이 올바르지 않습니다. PayPal.me 사용자 이름(예: janedoe)이나 이메일을 입력하세요',errFill:'필수 항목을 채우고 PayPal 또는 다른 결제 방법을 적어 주세요',toClaimed:'맡았습니다! 이 페이지에서 결제를 마치세요'}};
+for(const k in X2)Object.assign(T[k],X2[k]);
 const LOC={zh:'zh-CN',en:'en-US',es:'es-ES',ja:'ja-JP',ko:'ko-KR'};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -385,7 +392,7 @@ const r2=n=>Math.round((+n||0)*100)/100;
 const feeOf=p=>Math.max(0.01,r2(p*FEE));
 const money=n=>new Intl.NumberFormat(LOC[lang],{style:'currency',currency:'USD',currencyDisplay:'narrowSymbol'}).format(r2(n));
 const catOf=c=>LEGACY[c]||(CATS.includes(c)?c:'other');
-let db=null,me=null,myName='',admin=false,auth=null,items=[],names={},tab='open',busy=false,cur=null,feeHow='',armed=null;
+let db=null,me=null,myName='',admin=false,auth=null,items=[],names={},tab='open',busy=false,cur=null,feeHow='',feePP='',armed=null,payId=null;
 
 function applyLang(){
  document.documentElement.lang=LOC[lang];
@@ -424,7 +431,7 @@ function card(i){
  const mine=i.by===me,helper=i.helper===me,id=esc(i.id),p=r2(i.price),f=feeOf(p);
  let b='',pay='',extra='';
  if(i.status==='open'&&!mine)b+=`<button class="pri small" data-a="claim" data-id="${id}">${esc(t('claim'))}</button>`;
- if(i.status==='claimed'&&helper)b+=`<button class="pri small" data-a="paid" data-id="${id}">${esc(t('paidBtn'))}</button><button class="ghost small" data-a="release" data-id="${id}">${esc(t('release'))}</button>`;
+ if(i.status==='claimed'&&helper)b+=`<button class="pri small" data-a="gopay" data-id="${id}">${esc(t('goPay'))}</button><button class="ghost small" data-a="release" data-id="${id}">${esc(t('release'))}</button>`;
  if((i.status==='paid'||i.status==='claimed')&&mine)b+=`<button class="pri small" data-a="confirm" data-id="${id}">${esc(t('confirm'))}</button>`;
  if(i.status==='claimed'&&mine)b+=`<button class="ghost small" data-a="release" data-id="${id}">${esc(t('reopen'))}</button>`;
  if(admin&&(i.status==='paid'||i.status==='done')&&!i.feeOk)b+=`<button class="ghost small" data-a="feeok" data-id="${id}">${esc(t('feeOk'))}</button>`;
@@ -452,6 +459,7 @@ function render(){
  if(c)l=l.filter(i=>catOf(i.cat)===c);
  if(q)l=l.filter(i=>(i.title+' '+i.story+' '+T[lang].cat[catOf(i.cat)]).toLowerCase().includes(q));
  l.sort((a,b)=>s==='low'?a.price-b.price:s==='high'?b.price-a.price:b.at-a.at);
+ renderPay();
  $('grid').innerHTML=l.length?l.map(card).join(''):`<div class="empty">
   <svg viewBox="0 0 120 100" aria-hidden="true"><rect x="20" y="40" width="80" height="54" rx="8" fill="var(--pink)"/><rect x="14" y="28" width="92" height="18" rx="6" fill="var(--red)"/><rect x="54" y="28" width="12" height="66" fill="#f6b93b"/><path d="M60 28c-12-20-34-18-30-6 3 8 18 7 30 6zM60 28c12-20 34-18 30-6-3 8-18 7-30 6z" fill="#f6b93b"/></svg>
   <h3>${esc(t(items.length?'emptyF':'emptyNone'))}</h3>
@@ -459,13 +467,34 @@ function render(){
   <button class="pri" type="button" data-a="post">${esc(t('post'))}</button></div>`;
 }
 
-function openPay(i){
- cur=i.id;const p=r2(i.price),f=feeOf(p);
- $('pItem').textContent=money(p);$('pFee').textContent=money(f);$('pTotal').textContent=money(p+f);
- $('feeHowBox').innerHTML=feeHow?linkify(feeHow):esc(t('pFeeNone'));
- $('feeChkT').textContent=t('pFeeChk',{f:money(f)});
- $('feeChk').checked=false;$('feeChkL').hidden=!feeHow;
- $('dlgPay').showModal();
+function ppLink(a,amt,title){
+ a=String(a||'').trim();const v=r2(amt).toFixed(2);
+ const m=a.match(/^(?:https?:\/\/)?(?:www\.)?paypal\.me\/([A-Za-z0-9]{1,20})\/?$/i);if(m)a=m[1];
+ if(/^[A-Za-z0-9]{1,20}$/.test(a))return 'https://paypal.me/'+a+'/'+v+'USD';
+ if(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(a))return 'https://www.paypal.com/cgi-bin/webscr?'+new URLSearchParams({cmd:'_xclick',business:a,item_name:String(title||'').slice(0,120),amount:v,currency_code:'USD',no_shipping:'1'});
+ return null;
+}
+function renderPay(){
+ if(!payId)return;
+ const B=$('ppBody'),i=items.find(x=>x.id===payId),ck=$('ppFee')?.checked;
+ if(!i){B.innerHTML=`<p>${esc(t(items.length||!db?'payNotFound':'connecting'))}</p>`;return}
+ const p=r2(i.price),f=feeOf(p),mine=i.by===me,helper=i.helper===me,id=esc(i.id);
+ const l1=ppLink(i.paypal,p,i.title),l2=ppLink(feePP,f,'Fee: '+i.title);
+ let h=`<article class="card"><div class="top"><h3>${esc(i.title)}</h3><span class="price">${esc(money(p))}</span></div><p class="story">${esc(i.story)}</p><div><span class="st ${esc(i.status)}">${esc(T[lang].st[i.status]||'')}</span></div></article>
+ <div class="sum"><div><span>${esc(t('pItem'))}</span><span>${esc(money(p))}</span></div><div><span>${esc(t('pFee'))}</span><span>${esc(money(f))}</span></div><div class="tot"><span>${esc(t('pTotal'))}</span><span>${esc(money(p+f))}</span></div></div>`;
+ if(i.status==='open'&&!mine)h+=`<button class="pri" type="button" data-a="claim" data-id="${id}">${esc(t('claim'))}</button>`;
+ else if(i.status==='claimed'&&helper){
+  h+=`<div class="step"><h3>${esc(t('step1'))}</h3>${l1?`<a class="ppb" href="${esc(l1)}" target="_blank" rel="noopener">${esc(t('ppBtn',{x:money(p)}))}</a>`:`<p class="meta">${esc(t('step1None'))}</p>`}${i.pay||i.contact?`<div class="pay">${linkify(i.pay)}${i.contact?`\n<b>${esc(t('contact'))}</b>${esc(i.contact)}`:''}</div>`:''}</div>
+  <div class="step"><h3>${esc(t('step2'))}</h3>${l2?`<a class="ppb" href="${esc(l2)}" target="_blank" rel="noopener">${esc(t('ppFeeBtn',{f:money(f)}))}</a>`:''}${feeHow?`<div class="pay">${linkify(feeHow)}</div>`:''}${!l2&&!feeHow?`<p class="meta">${esc(t('pFeeNone'))}</p>`:''}</div>
+  <div class="step"><h3>${esc(t('step3'))}</h3>${l2||feeHow?`<label class="chk"><input id="ppFee" type="checkbox"${ck?' checked':''}><span>${esc(t('pFeeChk',{f:money(f)}))}</span></label>`:''}<button class="pri" type="button" data-a="markpaid" data-id="${id}">${esc(t('pOk'))}</button></div>
+  <p class="meta">${esc(t('ppNote'))}</p>`;
+ }else if(i.status==='claimed'&&!mine)h+=`<p>${esc(t('payNotYours'))}</p>`;
+ B.innerHTML=h;
+}
+function route(){
+ const m=location.hash.match(/^#pay-([A-Za-z0-9_-]{1,64})$/);payId=m?m[1]:null;
+ document.body.classList.toggle('paying',!!payId);
+ if(payId){renderPay();scrollTo(0,0)}
 }
 
 async function act(a,id){
@@ -474,7 +503,7 @@ async function act(a,id){
  if(!me)return signIn();
  if(busy)return;
  const i=items.find(x=>x.id===id);if(!i)return;
- if(a==='paid')return openPay(i);
+ if(a==='gopay'){location.hash='pay-'+id;return}
  if(a==='confirm'){cur=id;$('nThanks').value='';$('dlg2').showModal();return}
  if(a==='del'&&armed!==id){armed=id;toast(t('tArm'));setTimeout(()=>{if(armed===id)armed=null},4000);return}
  const ref=db.doc('needs/'+id);
@@ -483,8 +512,9 @@ async function act(a,id){
   if(a==='claim'){
    const ok=await db.runTransaction(async tx=>{const s=await tx.get(ref);if(!s.exists||s.data().status!=='open')return false;tx.update(ref,{status:'claimed',helper:me,helperName:myName,claimedAt:Date.now()});return true});
    if(!ok){toast(t('tTaken'));return}
-   toast(t('toClaimed'));tab='mine';syncTabs();
+   toast(t('toClaimed'));tab='mine';syncTabs();location.hash='pay-'+id;
   }else if(a==='release'){await ref.update({status:'open',helper:null,helperName:null,claimedAt:null});toast(t('tReleased'))}
+  else if(a==='markpaid'){await ref.update({status:'paid',paidAt:Date.now(),feePaid:!!$('ppFee')?.checked,fee:feeOf(i.price)});toast(t('tPaid'));location.hash=''}
   else if(a==='feeok'){await ref.update({feeOk:true,feeOkAt:Date.now()});toast(t('tFeeOk'))}
   else if(a==='del'){armed=null;await ref.delete();toast(t('tDeleted'))}
  }catch(e){toast(t('tFail'))}
@@ -507,24 +537,20 @@ $('authBtn').onclick=()=>{if(me)auth.signOut();else signIn()};
 $('browseBtn').onclick=()=>{tab='open';syncTabs();$('list').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
 $('cancel').onclick=()=>$('dlg').close();
 $('cancel2').onclick=()=>$('dlg2').close();
-$('cancelPay').onclick=()=>$('dlgPay').close();
+$('ppBack').onclick=()=>{location.hash=''};
+addEventListener('hashchange',route);
 
 $('form').addEventListener('submit',async e=>{
  e.preventDefault();
  const price=r2(parseFloat($('nPrice').value));
- const d={title:$('nTitle').value.trim(),price,currency:'USD',cat:$('nCat').value,story:$('nStory').value.trim(),pay:$('nPay').value.trim(),contact:$('nContact').value.trim(),anon:$('nAnon').checked,by:me,byName:$('nAnon').checked?'':myName,status:'open',helper:null,at:Date.now()};
- if(!d.title||!d.story||!d.pay||!(price>0)){$('err').textContent=t('errFill');return}
+ const d={title:$('nTitle').value.trim(),price,currency:'USD',cat:$('nCat').value,story:$('nStory').value.trim(),pay:$('nPay').value.trim(),paypal:$('nPaypal').value.trim(),contact:$('nContact').value.trim(),anon:$('nAnon').checked,by:me,byName:$('nAnon').checked?'':myName,status:'open',helper:null,at:Date.now()};
+ if(!d.title||!d.story||!(d.pay||d.paypal)||!(price>0)){$('err').textContent=t('errFill');return}
+ if(d.paypal&&!ppLink(d.paypal,1,'')){$('err').textContent=t('errPaypal');return}
  if(!db||!me){$('err').textContent=t('errLogin');return}
  $('submit').disabled=true;
  try{await db.collection('needs').add(d);$('form').reset();$('dlg').close();tab='open';syncTabs();toast(t('tPosted'))}
  catch(err){$('err').textContent=t('errWrite')}
  finally{$('submit').disabled=false}
-});
-$('formPay').addEventListener('submit',async e=>{
- e.preventDefault();
- const id=cur;if(!id||!db)return;
- try{await db.doc('needs/'+id).update({status:'paid',paidAt:Date.now(),feePaid:$('feeChk').checked,fee:feeOf((items.find(x=>x.id===id)||{}).price)});$('dlgPay').close();toast(t('tPaid'))}
- catch(err){toast(t('tFail'))}
 });
 $('form2').addEventListener('submit',async e=>{
  e.preventDefault();
@@ -534,12 +560,14 @@ $('form2').addEventListener('submit',async e=>{
 });
 $('saveFee').onclick=async()=>{
  if(!db)return toast(t('tConn'));
- try{await db.doc('settings/fee').set({how:$('feeHow').value.trim(),at:Date.now()});toast(t('tSaved'))}
+ const pp=$('feePP').value.trim();if(pp&&!ppLink(pp,1,''))return toast(t('errPaypal'));
+ try{await db.doc('settings/fee').set({how:$('feeHow').value.trim(),paypal:pp,at:Date.now()});toast(t('tSaved'))}
  catch(e){toast(t('tFail'))}
 };
 
 
 applyLang();
+route();
 $('status').textContent=t('connecting');
 const cfg=window.FIREBASE_CONFIG;
 if(!window.firebase||!cfg||!cfg.apiKey||/YOUR_/.test(cfg.apiKey)){$('status').textContent=t('notConfigured')}
@@ -555,7 +583,7 @@ else{
   $('myId').textContent=u?t('yourId',{id:u.uid}):'';
   authLabel();render();
  });
- db.doc('settings/fee').onSnapshot(s=>{feeHow=s.exists?(s.data().how||''):'';if(document.activeElement!==$('feeHow'))$('feeHow').value=feeHow},()=>{});
+ db.doc('settings/fee').onSnapshot(s=>{const d=s.exists?s.data():{};feeHow=d.how||'';feePP=d.paypal||'';if(document.activeElement!==$('feeHow'))$('feeHow').value=feeHow;if(document.activeElement!==$('feePP'))$('feePP').value=feePP;renderPay()},()=>{});
  db.collection('needs').onSnapshot(s=>{
   clearTimeout(timer);
   items=s.docs.map(d=>({id:d.id,...d.data()}));
