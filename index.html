@@ -591,12 +591,13 @@ function openChat(id){
  chatId=id;chatDoc=null;msgList=[];
  if(!id||!db||!me)return;
  const ref=db.doc('chats/'+id);
- unChat=ref.onSnapshot(s=>{
+ unChat=ref.onSnapshot({includeMetadataChanges:true},s=>{
   chatDoc=s.exists?s.data():null;
-  if(chatDoc&&!unMsgs)unMsgs=ref.collection('messages').orderBy('at').limitToLast(200).onSnapshot(m=>{msgList=m.docs.map(d=>d.data());renderChat(true)},()=>{});
+  // Listen to messages only once the server has the chat, or the rules (which read the chat) refuse.
+  if(chatDoc&&!unMsgs&&!s.metadata.hasPendingWrites)unMsgs=ref.collection('messages').orderBy('at').limitToLast(200).onSnapshot(m=>{msgList=m.docs.map(d=>d.data());renderChat(true)},e=>{console.warn('messages',e.code);unMsgs=null});
   if(chatDoc&&view==='chat'&&unread(chatDoc))ref.update({['readBy.'+me]:Date.now()}).catch(()=>{});
   renderChat();
- },()=>{});
+ },e=>console.warn('chat',e.code));
 }
 function renderChat(scroll){
  if(view!=='chat')return;
