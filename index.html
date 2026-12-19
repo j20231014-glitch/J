@@ -619,8 +619,9 @@ else{
  firebase.initializeApp(cfg);
  auth=firebase.auth();db=firebase.firestore();
  auth.onAuthStateChanged(async u=>{
-  me=u?u.uid:null;myName=u?(u.displayName||(u.email||'').split('@')[0]):'';admin=false;
+  me=u?u.uid:null;admin=false;
   if(u){try{admin=(await db.doc('admins/'+u.uid).get()).exists}catch(e){}}
+  myName=u?(u.displayName||myName||(u.email||'').split('@')[0]):'';
   $('admin').hidden=!admin;
   $('who').textContent=u?(myName||u.email||''):'';
   $('myId').textContent=u?t('yourId',{id:u.uid}):'';

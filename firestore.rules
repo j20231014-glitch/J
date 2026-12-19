@@ -1,6 +1,6 @@
 rules_version = '2';
 // 帮付 · 互助心愿墙 — Firestore security rules
-// 任何人都能看心愿墙；用 Google 登录的人可以发布、认领、付款、确认；
+// 任何人都能看心愿墙；登录的人（邮箱密码或 Google）可以发布、认领、付款、确认；
 // 只有 admins 集合里的用户能改手续费设置、确认手续费到账、删除任何需求。
 service cloud.firestore {
   match /databases/{database}/documents {
