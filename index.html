@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>帮付 · 互助心愿墙</title>
-<meta name="claude:search" content="A multilingual mutual-aid wishlist: people in need post items or bills they must pay for in US dollars, and donors browse, claim one and pay for it directly, plus a 1% platform fee. Red, warm wishlist wall with language switcher, category filters, search, claim, payment and receipt steps, and an admin fee panel. Like a crowdfunding wall, donation board or charity wishlist.">
+<meta name="description" content="A multilingual mutual-aid wishlist: people post what they need to pay for, donors pay for it directly. Sign in with Google.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&family=Noto+Sans:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -30,6 +30,8 @@ nav{display:flex;align-items:center;justify-content:space-between;gap:12px;backg
 nav b{font-size:22px;font-weight:900;letter-spacing:.02em}
 nav .r{display:flex;align-items:center;gap:14px}
 nav span{font-size:14px;opacity:.9}
+nav .sec{color:#fff;min-height:40px}
+#myId{text-align:center;font-size:13px;color:var(--mute);padding:0 16px 20px;margin:0;overflow-wrap:anywhere}
 #lang{min-height:40px;font-size:15px;border:2px solid #fff;border-radius:999px;background:var(--red);color:#fff;padding:0 12px}
 header{background:var(--red);color:#fff}
 header .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(16px,4vw,56px);align-items:center}
@@ -114,7 +116,8 @@ textarea{resize:vertical}
 </style>
 </head>
 <body>
-<nav><b data-i="brand">帮付</b><div class="r"><span data-i="tagline"></span>
+<nav><b data-i="brand">帮付</b><div class="r"><span data-i="tagline"></span><span id="who"></span>
+ <button id="authBtn" class="sec small" type="button"></button>
  <select id="lang" aria-label="Language">
   <option value="zh">简体中文</option><option value="en">English</option><option value="es">Español</option><option value="ja">日本語</option><option value="ko">한국어</option>
  </select></div></nav>
@@ -212,6 +215,7 @@ textarea{resize:vertical}
  </div>
 </section>
 <footer data-i="footer"></footer>
+<p id="myId"></p>
 
 <dialog id="dlg" aria-labelledby="dlgT">
  <form id="form" method="dialog">
@@ -262,6 +266,10 @@ textarea{resize:vertical}
 </dialog>
 <div id="toast" role="status"></div>
 
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
 <script>
 {
 const FEE=0.01;
@@ -359,6 +367,13 @@ tTaken:'방금 다른 분이 맡았어요',toClaimed:'맡았습니다! 결제 �
 connecting:'연결 중…',timeout:'시간 초과: claude.ai에 로그인해야 할 수 있습니다.',needLogin:'claude.ai에 로그인하면 보고 올릴 수 있습니다.',loadFail:'불러오지 못했습니다. 새로고침하세요.',count:'{n}건, 실시간',
 emptyNone:'아직 비어 있어요',emptyNoneP:'처음으로 올리거나, 도움이 필요한 분께 이 페이지를 공유하세요.',emptyF:'조건에 맞는 항목이 없습니다',emptyFP:'다른 분류나 검색어를 시도해 보세요.'}
 };
+const X={
+zh:{signIn:'用 Google 登录',signOut:'退出登录',needSignIn:'请先用 Google 登录',errLogin:'请先用 Google 登录',needLogin:'请先用 Google 登录',notConfigured:'网站还没有连接 Firebase：请按 README 填写 firebase-config.js。',yourId:'你的用户 ID：{id}',timeout:'连接超时，请刷新页面重试。'},
+en:{signIn:'Sign in with Google',signOut:'Sign out',needSignIn:'Please sign in with Google first',errLogin:'Please sign in with Google first',needLogin:'Please sign in with Google first',notConfigured:'This site isn\'t connected to Firebase yet: fill in firebase-config.js (see README).',yourId:'Your user ID: {id}',timeout:'Timed out. Please refresh.'},
+es:{signIn:'Entrar con Google',signOut:'Cerrar sesión',needSignIn:'Primero inicia sesión con Google',errLogin:'Primero inicia sesión con Google',needLogin:'Primero inicia sesión con Google',notConfigured:'El sitio aún no está conectado a Firebase: completa firebase-config.js (ver README).',yourId:'Tu ID de usuario: {id}',timeout:'Tiempo agotado. Recarga la página.'},
+ja:{signIn:'Google でログイン',signOut:'ログアウト',needSignIn:'先に Google でログインしてください',errLogin:'先に Google でログインしてください',needLogin:'先に Google でログインしてください',notConfigured:'まだ Firebase に接続されていません。README を見て firebase-config.js を設定してください。',yourId:'あなたのユーザー ID：{id}',timeout:'タイムアウトしました。再読み込みしてください。'},
+ko:{signIn:'Google로 로그인',signOut:'로그아웃',needSignIn:'먼저 Google로 로그인하세요',errLogin:'먼저 Google로 로그인하세요',needLogin:'먼저 Google로 로그인하세요',notConfigured:'아직 Firebase에 연결되지 않았습니다. README를 보고 firebase-config.js를 채우세요.',yourId:'내 사용자 ID: {id}',timeout:'시간 초과. 새로고침하세요.'}};
+for(const k in X)Object.assign(T[k],X[k]);
 const LOC={zh:'zh-CN',en:'en-US',es:'es-ES',ja:'ja-JP',ko:'ko-KR'};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -370,7 +385,7 @@ const r2=n=>Math.round((+n||0)*100)/100;
 const feeOf=p=>Math.max(0.01,r2(p*FEE));
 const money=n=>new Intl.NumberFormat(LOC[lang],{style:'currency',currency:'USD',currencyDisplay:'narrowSymbol'}).format(r2(n));
 const catOf=c=>LEGACY[c]||(CATS.includes(c)?c:'other');
-let db=null,user=null,me=null,admin=false,items=[],names={},tab='open',busy=false,cur=null,feeHow='',armed=null;
+let db=null,me=null,myName='',admin=false,auth=null,items=[],names={},tab='open',busy=false,cur=null,feeHow='',armed=null;
 
 function applyLang(){
  document.documentElement.lang=LOC[lang];
@@ -382,12 +397,14 @@ function applyLang(){
  $('fCat').innerHTML=`<option value="">${esc(t('allCat'))}</option>`+CATS.map(c=>`<option value="${c}">${esc(T[lang].cat[c])}</option>`).join('');
  $('nCat').innerHTML=CATS.map(c=>`<option value="${c}">${esc(T[lang].cat[c])}</option>`).join('');
  $('fCat').value=fc;if(nc)$('nCat').value=nc;
+ authLabel();
  render();
 }
+function authLabel(){$('authBtn').textContent=t(me?'signOut':'signIn')}
+function signIn(){if(!auth)return toast(t('notConfigured'));auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>{if(!/popup-closed|cancelled-popup/.test(e.code||''))toast(t('tFail'))})}
 
 const toast=s=>{const e=$('toast');e.textContent=s;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),2600)};
 const ago=x=>{const m=(Date.now()-x)/6e4,rf=new Intl.RelativeTimeFormat(LOC[lang],{numeric:'auto'});if(m<60)return rf.format(-Math.max(0,Math.floor(m)),'minute');if(m<1440)return rf.format(-Math.floor(m/60),'hour');return rf.format(-Math.floor(m/1440),'day')};
-const nm=id=>names[id]||t('someone');
 const linkify=s=>esc(s).replace(/https:\/\/[^\s&<>"']+/g,u=>`<a href="${u}" target="_blank" rel="noopener">${u}</a>`);
 
 function stats(){
@@ -414,7 +431,7 @@ function card(i){
  if((mine&&i.status!=='done')||admin)b+=`<button class="ghost small" data-a="del" data-id="${id}">${esc(t('del'))}</button>`;
  if(helper||mine||admin)pay=`<div class="pay"><b>${esc(t('payLabel'))}</b>${linkify(i.pay)}${i.contact?`\n<b>${esc(t('contact'))}</b>${esc(i.contact)}`:''}</div>`;
  else if(i.status==='open')pay=`<div class="meta">${esc(t('reveal'))}</div>`;
- if(i.helper&&i.status!=='open')extra+=`<div class="meta">${esc(t('helper'))}${helper?esc(t('you')):esc(nm(i.helper))}</div>`;
+ if(i.helper&&i.status!=='open')extra+=`<div class="meta">${esc(t('helper'))}${helper?esc(t('you')):esc(i.helperName||t('someone'))}</div>`;
  if((helper||admin)&&(i.status==='paid'||i.status==='done'))extra+=`<div class="meta">${esc(t(i.feeOk?'feeConfd':i.feePaid?'feeRepd':'feeNot'))}</div>`;
  if(i.thanks)extra+=`<div class="pay">“${esc(i.thanks)}”</div>`;
  return `<article class="card">
@@ -422,7 +439,7 @@ function card(i){
  <div class="fee">${esc(t('feeLine',{t:money(p+f),f:money(f)}))}</div>
  <div><span class="tag">${esc(T[lang].cat[catOf(i.cat)])}</span> <span class="st ${esc(i.status)}">${esc(T[lang].st[i.status]||'')}</span></div>
  <p class="story">${esc(i.story)}</p>
- <div class="meta">${esc(mine?t('you'):i.anon?t('anon'):nm(i.by))} · ${esc(ago(+i.at||0))}</div>
+ <div class="meta">${esc(mine?t('you'):i.anon?t('anon'):(i.byName||t('someone')))} · ${esc(ago(+i.at||0))}</div>
  ${pay}${extra}
  ${b?`<div class="btns">${b}</div>`:''}
 </article>`;
@@ -440,8 +457,6 @@ function render(){
   <h3>${esc(t(items.length?'emptyF':'emptyNone'))}</h3>
   <p>${esc(t(items.length?'emptyFP':'emptyNoneP'))}</p>
   <button class="pri" type="button" data-a="post">${esc(t('post'))}</button></div>`;
- const ps=[...new Set(l.flatMap(i=>[i.anon?null:i.by,i.helper]).filter(Boolean))].filter(id=>!(id in names));
- if(user&&ps.length){ps.forEach(id=>names[id]='');user.profiles(ps).then(r=>{let ch=0;for(const id of ps){const n=r?.[id]?.name||'';if(n){names[id]=n;ch=1}}if(ch)render()}).catch(()=>{})}
 }
 
 function openPay(i){
@@ -456,6 +471,7 @@ function openPay(i){
 async function act(a,id){
  if(a==='post')return openPost();
  if(!db)return toast(t('tConn'));
+ if(!me)return signIn();
  if(busy)return;
  const i=items.find(x=>x.id===id);if(!i)return;
  if(a==='paid')return openPay(i);
@@ -465,12 +481,10 @@ async function act(a,id){
  busy=true;
  try{
   if(a==='claim'){
-   if(!me)throw 0;
-   const snap=await ref.get();const d=snap.exists?snap.data():null;
-   if(!d||d.status!=='open'){toast(t('tTaken'));return}
-   await ref.update({status:'claimed',helper:me,claimedAt:Date.now()});
+   const ok=await db.runTransaction(async tx=>{const s=await tx.get(ref);if(!s.exists||s.data().status!=='open')return false;tx.update(ref,{status:'claimed',helper:me,helperName:myName,claimedAt:Date.now()});return true});
+   if(!ok){toast(t('tTaken'));return}
    toast(t('toClaimed'));tab='mine';syncTabs();
-  }else if(a==='release'){await ref.update({status:'open',helper:null,claimedAt:null});toast(t('tReleased'))}
+  }else if(a==='release'){await ref.update({status:'open',helper:null,helperName:null,claimedAt:null});toast(t('tReleased'))}
   else if(a==='feeok'){await ref.update({feeOk:true,feeOkAt:Date.now()});toast(t('tFeeOk'))}
   else if(a==='del'){armed=null;await ref.delete();toast(t('tDeleted'))}
  }catch(e){toast(t('tFail'))}
@@ -478,7 +492,8 @@ async function act(a,id){
 }
 
 function openPost(){
- if(!db){toast(t('errLogin'));return}
+ if(!db)return toast(t('notConfigured'));
+ if(!me)return signIn();
  $('err').textContent='';$('dlg').showModal();$('nTitle').focus();
 }
 function syncTabs(){document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===tab));render()}
@@ -488,6 +503,7 @@ document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{tab=b.datase
 ['q','fCat','fSort'].forEach(i=>$(i).addEventListener('input',render));
 $('lang').addEventListener('change',()=>{lang=$('lang').value;try{localStorage.setItem('bf-lang',lang)}catch(e){}applyLang()});
 $('postBtn').onclick=openPost;
+$('authBtn').onclick=()=>{if(me)auth.signOut();else signIn()};
 $('browseBtn').onclick=()=>{tab='open';syncTabs();$('list').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
 $('cancel').onclick=()=>$('dlg').close();
 $('cancel2').onclick=()=>$('dlg2').close();
@@ -496,7 +512,7 @@ $('cancelPay').onclick=()=>$('dlgPay').close();
 $('form').addEventListener('submit',async e=>{
  e.preventDefault();
  const price=r2(parseFloat($('nPrice').value));
- const d={title:$('nTitle').value.trim(),price,currency:'USD',cat:$('nCat').value,story:$('nStory').value.trim(),pay:$('nPay').value.trim(),contact:$('nContact').value.trim(),anon:$('nAnon').checked,by:me,status:'open',helper:null,at:Date.now()};
+ const d={title:$('nTitle').value.trim(),price,currency:'USD',cat:$('nCat').value,story:$('nStory').value.trim(),pay:$('nPay').value.trim(),contact:$('nContact').value.trim(),anon:$('nAnon').checked,by:me,byName:$('nAnon').checked?'':myName,status:'open',helper:null,at:Date.now()};
  if(!d.title||!d.story||!d.pay||!(price>0)){$('err').textContent=t('errFill');return}
  if(!db||!me){$('err').textContent=t('errLogin');return}
  $('submit').disabled=true;
@@ -522,29 +538,32 @@ $('saveFee').onclick=async()=>{
  catch(e){toast(t('tFail'))}
 };
 
-addEventListener('claude:export',e=>e.detail.setRows('#grid',items.map(i=>({Need:i.title,'Amount (USD)':money(i.price),'Fee 1%':money(feeOf(i.price)),Category:T[lang].cat[catOf(i.cat)],Status:T[lang].st[i.status]||'',Story:i.story}))));
 
 applyLang();
 $('status').textContent=t('connecting');
-const timer=setTimeout(()=>{$('status').textContent=t('timeout')},10000);
-(async()=>{
- try{
-  user=await window.claude?.use?.('user');
-  if(user){me=await user.id().catch(()=>null);admin=(await user.canEdit().catch(()=>false))||false}
+const cfg=window.FIREBASE_CONFIG;
+if(!window.firebase||!cfg||!cfg.apiKey||/YOUR_/.test(cfg.apiKey)){$('status').textContent=t('notConfigured')}
+else{
+ const timer=setTimeout(()=>{$('status').textContent=t('timeout')},10000);
+ firebase.initializeApp(cfg);
+ auth=firebase.auth();db=firebase.firestore();
+ auth.onAuthStateChanged(async u=>{
+  me=u?u.uid:null;myName=u?(u.displayName||''):'';admin=false;
+  if(u){try{admin=(await db.doc('admins/'+u.uid).get()).exists}catch(e){}}
   $('admin').hidden=!admin;
-  db=await window.claude?.use?.('db');
-  if(!db){clearTimeout(timer);$('status').textContent=t('needLogin');return}
-  db.doc('settings/fee').onSnapshot(s=>{feeHow=s.exists?(s.data().how||''):'';if(document.activeElement!==$('feeHow'))$('feeHow').value=feeHow},()=>{});
-  db.collection('needs').onSnapshot(s=>{
-   clearTimeout(timer);
-   items=s.docs.map(d=>({id:d.id,...d.data()}));
-   $('status').textContent=items.length?t('count',{n:items.length}):'';
-   render();
-  },()=>{clearTimeout(timer);$('status').textContent=t('loadFail')});
- }catch(e){clearTimeout(timer);$('status').textContent=t('loadFail')}
-})();
+  $('who').textContent=u?(myName||u.email||''):'';
+  $('myId').textContent=u?t('yourId',{id:u.uid}):'';
+  authLabel();render();
+ });
+ db.doc('settings/fee').onSnapshot(s=>{feeHow=s.exists?(s.data().how||''):'';if(document.activeElement!==$('feeHow'))$('feeHow').value=feeHow},()=>{});
+ db.collection('needs').onSnapshot(s=>{
+  clearTimeout(timer);
+  items=s.docs.map(d=>({id:d.id,...d.data()}));
+  $('status').textContent=items.length?t('count',{n:items.length}):'';
+  render();
+ },()=>{clearTimeout(timer);$('status').textContent=t('loadFail')});
+}
 }
 </script>
-<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('#form input,#form textarea,#form select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>
 </html>

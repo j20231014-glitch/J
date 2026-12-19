@@ -1,0 +1,72 @@
+rules_version = '2';
+// 帮付 · 互助心愿墙 — Firestore security rules
+// 任何人都能看心愿墙；用 Google 登录的人可以发布、认领、付款、确认；
+// 只有 admins 集合里的用户能改手续费设置、确认手续费到账、删除任何需求。
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function uid() { return request.auth.uid; }
+    function isAdmin() { return signedIn() && exists(/databases/$(database)/documents/admins/$(uid())); }
+    function changed() { return request.resource.data.diff(resource.data).affectedKeys(); }
+    function str(v, max) { return v is string && v.size() <= max; }
+
+    // Add your own user ID here by hand in the Firebase console.
+    match /admins/{id} {
+      allow get: if signedIn() && id == uid();
+      allow list, write: if false;
+    }
+
+    match /settings/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /needs/{id} {
+      allow read: if true;
+
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['title','price','currency','cat','story','pay','contact','anon','by','byName','status','helper','at'])
+        && request.resource.data.by == uid()
+        && request.resource.data.status == 'open'
+        && request.resource.data.helper == null
+        && request.resource.data.currency == 'USD'
+        && request.resource.data.price is number
+        && request.resource.data.price > 0 && request.resource.data.price <= 100000
+        && str(request.resource.data.title, 60) && request.resource.data.title.size() > 0
+        && str(request.resource.data.story, 800)
+        && str(request.resource.data.pay, 400)
+        && str(request.resource.data.contact, 100)
+        && str(request.resource.data.cat, 20)
+        && str(request.resource.data.byName, 100)
+        && request.resource.data.anon is bool
+        && request.resource.data.at is number;
+
+      allow delete: if isAdmin()
+        || (signedIn() && resource.data.by == uid() && resource.data.status != 'done');
+
+      allow update: if signedIn() && (
+        // Donor claims an open need (not their own)
+        (resource.data.status == 'open' && resource.data.by != uid()
+          && request.resource.data.status == 'claimed' && request.resource.data.helper == uid()
+          && str(request.resource.data.helperName, 100)
+          && changed().hasOnly(['status','helper','helperName','claimedAt']))
+        // Donor reports payment (and whether the 1% fee was paid)
+        || (resource.data.status == 'claimed' && resource.data.helper == uid()
+          && request.resource.data.status == 'paid'
+          && request.resource.data.feePaid is bool
+          && changed().hasOnly(['status','paidAt','feePaid','fee']))
+        // Donor gives up, or poster reopens, a claimed need
+        || (resource.data.status == 'claimed' && (resource.data.helper == uid() || resource.data.by == uid())
+          && request.resource.data.status == 'open' && request.resource.data.helper == null
+          && changed().hasOnly(['status','helper','helperName','claimedAt']))
+        // Poster confirms receipt
+        || (resource.data.by == uid() && resource.data.status in ['claimed','paid']
+          && request.resource.data.status == 'done'
+          && str(request.resource.data.thanks, 300)
+          && changed().hasOnly(['status','doneAt','thanks']))
+        // Admin marks the platform fee as received
+        || (isAdmin() && changed().hasOnly(['feeOk','feeOkAt']))
+      );
+    }
+  }
+}
