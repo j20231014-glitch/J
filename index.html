@@ -254,6 +254,24 @@ body.paying header,body.paying .how,body.paying #list,body.paying #admin,body.pa
 </dialog>
 
 
+<dialog id="dlgAuth" aria-labelledby="aT">
+ <form id="formAuth" method="dialog">
+  <h2 id="aT"></h2>
+  <label id="aNameL"><span data-i="aName"></span><input id="aName" maxlength="40" autocomplete="nickname"></label>
+  <label><span data-i="aEmail"></span><input id="aEmail" type="email" required autocomplete="email"></label>
+  <label><span data-i="aPw"></span><input id="aPw" type="password" required minlength="6" autocomplete="current-password"></label>
+  <p class="err" id="aErr" role="alert"></p>
+  <div class="dbtn">
+   <button type="button" class="sec" id="aCancel" data-i="cancel"></button>
+   <button type="submit" class="pri" id="aSubmit"></button>
+  </div>
+  <div class="dbtn" style="justify-content:space-between">
+   <button type="button" class="ghost small" id="aSwitch"></button>
+   <button type="button" class="ghost small" id="aForgot" data-i="aForgot"></button>
+  </div>
+  <button type="button" class="sec" id="aGoogle" data-i="aGoogle" style="color:var(--ink)"></button>
+ </form>
+</dialog>
 <dialog id="dlg2" aria-labelledby="d2T">
  <form id="form2" method="dialog">
   <h2 id="d2T" data-i="cTitle"></h2>
@@ -381,6 +399,13 @@ es:{goPay:'Pagar',payPageT:'Pago',back:'Volver al muro',step1:'Paso 1: paga el a
 ja:{goPay:'支払う',payPageT:'お支払い',back:'ウォールに戻る',step1:'ステップ 1：投稿者に品物の代金を支払う',ppBtn:'PayPal で {x} を支払う',step1None:'投稿者は PayPal を登録していません。次の方法で支払ってください：',step2:'ステップ 2：1% の手数料を支払う',ppFeeBtn:'PayPal で手数料 {f} を支払う',step3:'ステップ 3：支払いが済んだらここを押す',payNotFound:'見つかりません。削除された可能性があります。',payNotYours:'ほかの人がすでに引き受けています。',ppNote:'支払いは PayPal の公式サイトで行われ、相手に直接届きます。品物の代金をプラットフォームが預かることはありません。',fPay:'ほかの支払い方法・配送先',fPaypal:'PayPal（おすすめ）',fPaypalHint:'PayPal.me のユーザー名か PayPal のメール。支援者がワンタップで支払えます（公開されます）',adminPP:'プラットフォームの PayPal',adminPPHint:'手数料を受け取る PayPal.me ユーザー名か PayPal メール',errPaypal:'PayPal の形式が正しくありません。PayPal.me ユーザー名（例：janedoe）かメールを入力してください',errFill:'必須項目を入力し、PayPal かほかの支払い方法を書いてください',toClaimed:'引き受けました！このページで支払いを完了してください'},
 ko:{goPay:'결제하기',payPageT:'결제',back:'소원 벽으로',step1:'1단계: 게시자에게 물건 값 결제',ppBtn:'PayPal로 {x} 결제',step1None:'게시자가 PayPal을 적지 않았습니다. 이 방법으로 결제하세요:',step2:'2단계: 1% 플랫폼 수수료 결제',ppFeeBtn:'PayPal로 수수료 {f} 결제',step3:'3단계: 결제를 마쳤으면 여기를 누르세요',payNotFound:'찾을 수 없습니다. 삭제되었을 수 있습니다.',payNotYours:'이미 다른 분이 맡았습니다.',ppNote:'결제는 PayPal 공식 사이트에서 이루어지고 상대에게 바로 갑니다. 플랫폼은 물건 값을 맡지 않습니다.',fPay:'다른 결제 방법 또는 배송 정보',fPaypal:'PayPal (추천)',fPaypalHint:'PayPal.me 사용자 이름 또는 PayPal 이메일. 후원자가 한 번에 결제할 수 있습니다 (공개됨)',adminPP:'플랫폼 PayPal',adminPPHint:'수수료를 받을 PayPal.me 사용자 이름 또는 PayPal 이메일',errPaypal:'PayPal 형식이 올바르지 않습니다. PayPal.me 사용자 이름(예: janedoe)이나 이메일을 입력하세요',errFill:'필수 항목을 채우고 PayPal 또는 다른 결제 방법을 적어 주세요',toClaimed:'맡았습니다! 이 페이지에서 결제를 마치세요'}};
 for(const k in X2)Object.assign(T[k],X2[k]);
+const X3={
+zh:{signIn:'登录 / 注册',needSignIn:'请先登录',errLogin:'请先登录',needLogin:'请先登录',aIn:'登录',aUp:'注册新账号',aName:'昵称（会显示给别人）',aEmail:'邮箱',aPw:'密码（至少 6 位）',aToUp:'还没有账号？注册',aToIn:'已有账号？登录',aForgot:'忘记密码',aGoogle:'用 Google 登录',aBad:'邮箱或密码不对',aInUse:'这个邮箱已经注册过，请直接登录',aWeak:'密码至少要 6 位',aEmailBad:'邮箱格式不对',aNeedEmail:'请先填写邮箱',aReset:'重置密码的邮件已发送，请查收',aWelcome:'注册成功！我们给你发了一封验证邮件',aOff:'这种登录方式还没在 Firebase 里开启',aMany:'尝试次数太多，请稍后再试'},
+en:{signIn:'Sign in',needSignIn:'Please sign in first',errLogin:'Please sign in first',needLogin:'Please sign in first',aIn:'Sign in',aUp:'Create an account',aName:'Display name (shown to others)',aEmail:'Email',aPw:'Password (6+ characters)',aToUp:'No account? Sign up',aToIn:'Have an account? Sign in',aForgot:'Forgot password',aGoogle:'Continue with Google',aBad:'Wrong email or password',aInUse:'This email already has an account. Please sign in.',aWeak:'Password must be at least 6 characters',aEmailBad:'That email doesn\'t look right',aNeedEmail:'Enter your email first',aReset:'Password reset email sent',aWelcome:'Account created! We sent you a verification email',aOff:'This sign-in method isn\'t enabled in Firebase yet',aMany:'Too many attempts. Try again later.'},
+es:{signIn:'Entrar',needSignIn:'Primero inicia sesión',errLogin:'Primero inicia sesión',needLogin:'Primero inicia sesión',aIn:'Iniciar sesión',aUp:'Crear cuenta',aName:'Nombre visible (lo verán otros)',aEmail:'Correo',aPw:'Contraseña (mín. 6 caracteres)',aToUp:'¿Sin cuenta? Regístrate',aToIn:'¿Ya tienes cuenta? Entra',aForgot:'Olvidé mi contraseña',aGoogle:'Continuar con Google',aBad:'Correo o contraseña incorrectos',aInUse:'Ese correo ya tiene cuenta. Inicia sesión.',aWeak:'La contraseña debe tener al menos 6 caracteres',aEmailBad:'El correo no parece válido',aNeedEmail:'Escribe primero tu correo',aReset:'Te enviamos un correo para restablecer la contraseña',aWelcome:'¡Cuenta creada! Te enviamos un correo de verificación',aOff:'Este método de acceso aún no está activado en Firebase',aMany:'Demasiados intentos. Prueba más tarde.'},
+ja:{signIn:'ログイン / 登録',needSignIn:'先にログインしてください',errLogin:'先にログインしてください',needLogin:'先にログインしてください',aIn:'ログイン',aUp:'アカウント作成',aName:'表示名（ほかの人に表示）',aEmail:'メール',aPw:'パスワード（6 文字以上）',aToUp:'アカウントがない方は登録',aToIn:'アカウントをお持ちの方はログイン',aForgot:'パスワードを忘れた',aGoogle:'Google で続ける',aBad:'メールまたはパスワードが違います',aInUse:'このメールは登録済みです。ログインしてください。',aWeak:'パスワードは 6 文字以上にしてください',aEmailBad:'メールの形式が正しくありません',aNeedEmail:'先にメールを入力してください',aReset:'パスワード再設定のメールを送りました',aWelcome:'登録しました！確認メールを送りました',aOff:'このログイン方法は Firebase でまだ有効になっていません',aMany:'試行回数が多すぎます。後でお試しください。'},
+ko:{signIn:'로그인 / 가입',needSignIn:'먼저 로그인하세요',errLogin:'먼저 로그인하세요',needLogin:'먼저 로그인하세요',aIn:'로그인',aUp:'계정 만들기',aName:'표시 이름 (다른 사람에게 보임)',aEmail:'이메일',aPw:'비밀번호 (6자 이상)',aToUp:'계정이 없나요? 가입',aToIn:'계정이 있나요? 로그인',aForgot:'비밀번호를 잊었어요',aGoogle:'Google로 계속',aBad:'이메일 또는 비밀번호가 틀렸습니다',aInUse:'이미 가입된 이메일입니다. 로그인하세요.',aWeak:'비밀번호는 6자 이상이어야 합니다',aEmailBad:'이메일 형식이 올바르지 않습니다',aNeedEmail:'먼저 이메일을 입력하세요',aReset:'비밀번호 재설정 메일을 보냈습니다',aWelcome:'가입했습니다! 인증 메일을 보냈습니다',aOff:'이 로그인 방법이 Firebase에서 아직 켜져 있지 않습니다',aMany:'시도가 너무 많습니다. 나중에 다시 시도하세요.'}};
+for(const k in X3)Object.assign(T[k],X3[k]);
 const LOC={zh:'zh-CN',en:'en-US',es:'es-ES',ja:'ja-JP',ko:'ko-KR'};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -408,7 +433,10 @@ function applyLang(){
  render();
 }
 function authLabel(){$('authBtn').textContent=t(me?'signOut':'signIn')}
-function signIn(){if(!auth)return toast(t('notConfigured'));auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>{if(!/popup-closed|cancelled-popup/.test(e.code||''))toast(t('tFail'))})}
+let aMode='in';
+function authMode(m){aMode=m;$('aT').textContent=t(m==='in'?'aIn':'aUp');$('aSubmit').textContent=t(m==='in'?'aIn':'aUp');$('aSwitch').textContent=t(m==='in'?'aToUp':'aToIn');$('aNameL').hidden=m==='in';$('aForgot').hidden=m!=='in';$('aPw').autocomplete=m==='in'?'current-password':'new-password';$('aErr').textContent=''}
+function signIn(){if(!auth)return toast(t('notConfigured'));authMode(aMode);$('dlgAuth').showModal();$('aEmail').focus()}
+function authErr(e){const c=e&&e.code||'';return t(/invalid-credential|wrong-password|user-not-found|invalid-login/.test(c)?'aBad':/email-already-in-use/.test(c)?'aInUse':/weak-password/.test(c)?'aWeak':/invalid-email/.test(c)?'aEmailBad':/operation-not-allowed/.test(c)?'aOff':/too-many-requests/.test(c)?'aMany':'tFail')}
 
 const toast=s=>{const e=$('toast');e.textContent=s;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),2600)};
 const ago=x=>{const m=(Date.now()-x)/6e4,rf=new Intl.RelativeTimeFormat(LOC[lang],{numeric:'auto'});if(m<60)return rf.format(-Math.max(0,Math.floor(m)),'minute');if(m<1440)return rf.format(-Math.floor(m/60),'hour');return rf.format(-Math.floor(m/1440),'day')};
@@ -533,6 +561,21 @@ document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{tab=b.datase
 ['q','fCat','fSort'].forEach(i=>$(i).addEventListener('input',render));
 $('lang').addEventListener('change',()=>{lang=$('lang').value;try{localStorage.setItem('bf-lang',lang)}catch(e){}applyLang()});
 $('postBtn').onclick=openPost;
+$('aCancel').onclick=()=>$('dlgAuth').close();
+$('aSwitch').onclick=()=>authMode(aMode==='in'?'up':'in');
+$('aForgot').onclick=async()=>{const em=$('aEmail').value.trim();if(!em){$('aErr').textContent=t('aNeedEmail');return}try{await auth.sendPasswordResetEmail(em);$('aErr').textContent='';toast(t('aReset'))}catch(e){$('aErr').textContent=authErr(e)}};
+$('aGoogle').onclick=async()=>{try{await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider());$('dlgAuth').close()}catch(e){if(!/popup-closed|cancelled-popup/.test(e.code||''))$('aErr').textContent=authErr(e)}};
+$('formAuth').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const em=$('aEmail').value.trim(),pw=$('aPw').value,nm=$('aName').value.trim();
+ $('aSubmit').disabled=true;$('aErr').textContent='';
+ try{
+  if(aMode==='in')await auth.signInWithEmailAndPassword(em,pw);
+  else{const c=await auth.createUserWithEmailAndPassword(em,pw);if(nm){await c.user.updateProfile({displayName:nm});myName=nm;$('who').textContent=nm}c.user.sendEmailVerification().catch(()=>{});toast(t('aWelcome'))}
+  $('aPw').value='';$('dlgAuth').close();
+ }catch(err){$('aErr').textContent=authErr(err)}
+ finally{$('aSubmit').disabled=false}
+});
 $('authBtn').onclick=()=>{if(me)auth.signOut();else signIn()};
 $('browseBtn').onclick=()=>{tab='open';syncTabs();$('list').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
 $('cancel').onclick=()=>$('dlg').close();
@@ -576,7 +619,7 @@ else{
  firebase.initializeApp(cfg);
  auth=firebase.auth();db=firebase.firestore();
  auth.onAuthStateChanged(async u=>{
-  me=u?u.uid:null;myName=u?(u.displayName||''):'';admin=false;
+  me=u?u.uid:null;myName=u?(u.displayName||(u.email||'').split('@')[0]):'';admin=false;
   if(u){try{admin=(await db.doc('admins/'+u.uid).get()).exists}catch(e){}}
   $('admin').hidden=!admin;
   $('who').textContent=u?(myName||u.email||''):'';
