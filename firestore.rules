@@ -21,11 +21,49 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
+    // 私信：每个对话只属于发布者和一位帮付人，只有他们两人能读写。
+    match /chats/{chatId} {
+      allow get: if signedIn() && (resource == null || uid() in resource.data.members);
+      allow list: if signedIn() && uid() in resource.data.members;
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['need','title','poster','donor','posterName','donorName','members','at','last','lastFrom','readBy'])
+        && request.resource.data.donor == uid()
+        && chatId == request.resource.data.need + '_' + uid()
+        && exists(/databases/$(database)/documents/needs/$(request.resource.data.need))
+        && request.resource.data.poster == get(/databases/$(database)/documents/needs/$(request.resource.data.need)).data.by
+        && request.resource.data.poster != uid()
+        && request.resource.data.members == [request.resource.data.poster, uid()]
+        && request.resource.data.lastFrom == uid()
+        && str(request.resource.data.title, 60)
+        && str(request.resource.data.posterName, 100)
+        && str(request.resource.data.donorName, 100)
+        && str(request.resource.data.last, 200)
+        && request.resource.data.at is number
+        && request.resource.data.readBy is map;
+      allow update: if signedIn() && uid() in resource.data.members
+        && (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['readBy'])
+          || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['last','lastFrom','at','readBy'])
+            && request.resource.data.lastFrom == uid()
+            && str(request.resource.data.last, 200)
+            && request.resource.data.at is number))
+        && request.resource.data.readBy is map;
+
+      match /messages/{msgId} {
+        allow read: if signedIn() && uid() in get(/databases/$(database)/documents/chats/$(chatId)).data.members;
+        allow create: if signedIn()
+          && uid() in get(/databases/$(database)/documents/chats/$(chatId)).data.members
+          && request.resource.data.keys().hasOnly(['from','text','at'])
+          && request.resource.data.from == uid()
+          && str(request.resource.data.text, 1000) && request.resource.data.text.size() > 0
+          && request.resource.data.at is number;
+      }
+    }
+
     match /needs/{id} {
       allow read: if true;
 
       allow create: if signedIn()
-        && request.resource.data.keys().hasOnly(['title','price','currency','cat','story','pay','paypal','contact','anon','by','byName','status','helper','at'])
+        && request.resource.data.keys().hasOnly(['title','price','currency','cat','story','pay','paypal','anon','by','byName','status','helper','at'])
         && request.resource.data.by == uid()
         && request.resource.data.status == 'open'
         && request.resource.data.helper == null
@@ -35,7 +73,6 @@ service cloud.firestore {
         && str(request.resource.data.title, 60) && request.resource.data.title.size() > 0
         && str(request.resource.data.story, 800)
         && str(request.resource.data.pay, 400)
-        && str(request.resource.data.contact, 100)
         && str(request.resource.data.paypal, 100)
         && str(request.resource.data.cat, 20)
         && str(request.resource.data.byName, 100)

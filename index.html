@@ -106,8 +106,21 @@ textarea{resize:vertical}
 .sum{display:grid;gap:6px;background:var(--pink);border-radius:14px;padding:14px}
 .sum div{display:flex;justify-content:space-between;gap:12px}
 .sum .tot{font-weight:900;font-size:20px;border-top:2px solid var(--line);padding-top:6px;color:var(--red2)}
-#payPage{display:none}body.paying #payPage{display:block}
-body.paying header,body.paying .how,body.paying #list,body.paying #admin,body.paying .note{display:none!important}
+body.sub header,body.sub .how,body.sub #list,body.sub #admin,body.sub .note{display:none!important}
+.sub-page[hidden]{display:none}
+#msgBtn[hidden]{display:none}
+.msgs{display:flex;flex-direction:column;gap:8px;min-height:240px;max-height:60vh;overflow-y:auto;padding:12px;border:2px solid var(--line);border-radius:18px;background:var(--card)}
+.bub{max-width:80%;padding:8px 12px;border-radius:16px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px}
+.bub small{display:block;font-size:13px;opacity:.75;margin-top:2px}
+.bub.me{align-self:flex-end;background:var(--red);color:#fff;border-bottom-right-radius:4px}
+.bub.them{align-self:flex-start;background:var(--pink);color:var(--ink);border-bottom-left-radius:4px}
+.send{display:flex;gap:8px}
+.send textarea{flex:1;font-size:16px;border:2px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card);min-height:48px}
+.inb{display:grid;gap:2px;width:100%;text-align:start;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px 16px;font-weight:400;color:var(--ink)}
+.inb.un{border-color:var(--red)}
+.inb.un b::after{content:" •";color:var(--red2)}
+.inb small{color:var(--mute);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.inb em{font-style:normal;color:var(--mute);font-size:13px}
 .pp{max-width:640px;display:grid;gap:16px}
 .pp>button{justify-self:start}
 .step{border:2px solid var(--line);border-radius:18px;padding:16px;display:grid;gap:10px}
@@ -124,15 +137,36 @@ body.paying header,body.paying .how,body.paying #list,body.paying #admin,body.pa
 </head>
 <body>
 <nav><b data-i="brand">帮付</b><div class="r"><span data-i="tagline"></span><span id="who"></span>
+ <button id="msgBtn" class="sec small" type="button" data-a="inbox" hidden></button>
  <button id="authBtn" class="sec small" type="button"></button>
  <select id="lang" aria-label="Language">
   <option value="zh">简体中文</option><option value="en">English</option><option value="es">Español</option><option value="ja">日本語</option><option value="ko">한국어</option>
  </select></div></nav>
-<section class="band" id="payPage">
+<section class="band sub-page" id="payPage" hidden>
  <div class="wrap pp">
   <button type="button" class="ghost small" id="ppBack" data-i="back"></button>
   <h2 data-i="payPageT"></h2>
   <div id="ppBody" class="pp"></div>
+ </div>
+</section>
+<section class="band sub-page" id="inboxPage" hidden>
+ <div class="wrap pp">
+  <button type="button" class="ghost small" data-a="home" data-i="back"></button>
+  <h2 data-i="inboxT"></h2>
+  <div id="inboxBody" class="pp"></div>
+ </div>
+</section>
+<section class="band sub-page" id="chatPage" hidden>
+ <div class="wrap pp">
+  <button type="button" class="ghost small" data-a="inbox" data-i="toInbox"></button>
+  <h2 id="chatT"></h2>
+  <div id="chatAbout"></div>
+  <div class="msgs" id="msgs" aria-live="polite"></div>
+  <form class="send" id="sendForm">
+   <textarea id="msgIn" rows="2" maxlength="1000" data-ip="msgPh" aria-label="Message"></textarea>
+   <button type="submit" class="pri" id="msgSend" data-i="send"></button>
+  </form>
+  <p class="meta" data-i="chatNote"></p>
  </div>
 </section>
 <header class="band">
@@ -243,7 +277,6 @@ body.paying header,body.paying .how,body.paying #list,body.paying #admin,body.pa
   <label><span data-i="fStory"></span><small data-i="fStoryHint"></small><textarea id="nStory" rows="4" maxlength="800" required></textarea></label>
   <label><span data-i="fPay"></span><small data-i="fPayHint"></small><textarea id="nPay" rows="3" maxlength="400"></textarea></label>
   <label><span data-i="fPaypal"></span><small data-i="fPaypalHint"></small><input id="nPaypal" maxlength="100" autocomplete="off" placeholder="janedoe / name@example.com"></label>
-  <label><span data-i="fContact"></span><small data-i="fContactHint"></small><input id="nContact" maxlength="100"></label>
   <label class="chk"><input id="nAnon" type="checkbox"><span data-i="fAnon"></span></label>
   <p class="err" id="err" role="alert"></p>
   <div class="dbtn">
@@ -406,6 +439,13 @@ es:{signIn:'Entrar',needSignIn:'Primero inicia sesión',errLogin:'Primero inicia
 ja:{signIn:'ログイン / 登録',needSignIn:'先にログインしてください',errLogin:'先にログインしてください',needLogin:'先にログインしてください',aIn:'ログイン',aUp:'アカウント作成',aName:'表示名（ほかの人に表示）',aEmail:'メール',aPw:'パスワード（6 文字以上）',aToUp:'アカウントがない方は登録',aToIn:'アカウントをお持ちの方はログイン',aForgot:'パスワードを忘れた',aGoogle:'Google で続ける',aBad:'メールまたはパスワードが違います',aInUse:'このメールは登録済みです。ログインしてください。',aWeak:'パスワードは 6 文字以上にしてください',aEmailBad:'メールの形式が正しくありません',aNeedEmail:'先にメールを入力してください',aReset:'パスワード再設定のメールを送りました',aWelcome:'登録しました！確認メールを送りました',aOff:'このログイン方法は Firebase でまだ有効になっていません',aMany:'試行回数が多すぎます。後でお試しください。'},
 ko:{signIn:'로그인 / 가입',needSignIn:'먼저 로그인하세요',errLogin:'먼저 로그인하세요',needLogin:'먼저 로그인하세요',aIn:'로그인',aUp:'계정 만들기',aName:'표시 이름 (다른 사람에게 보임)',aEmail:'이메일',aPw:'비밀번호 (6자 이상)',aToUp:'계정이 없나요? 가입',aToIn:'계정이 있나요? 로그인',aForgot:'비밀번호를 잊었어요',aGoogle:'Google로 계속',aBad:'이메일 또는 비밀번호가 틀렸습니다',aInUse:'이미 가입된 이메일입니다. 로그인하세요.',aWeak:'비밀번호는 6자 이상이어야 합니다',aEmailBad:'이메일 형식이 올바르지 않습니다',aNeedEmail:'먼저 이메일을 입력하세요',aReset:'비밀번호 재설정 메일을 보냈습니다',aWelcome:'가입했습니다! 인증 메일을 보냈습니다',aOff:'이 로그인 방법이 Firebase에서 아직 켜져 있지 않습니다',aMany:'시도가 너무 많습니다. 나중에 다시 시도하세요.'}};
 for(const k in X3)Object.assign(T[k],X3[k]);
+const X4={
+zh:{n2t:'保护好隐私',n2p:'付款方式会公开显示。地址、电话等私人信息请用私信发，只有对方能看到。不要填写身份证号、银行卡密码、验证码等敏感信息。',msgs:'消息',chatBtn:'私信',inboxT:'我的消息',toInbox:'所有消息',inboxEmpty:'还没有消息。在心愿墙的卡片上点“私信”，就可以和发布者聊天。',chatWith:'和 {n} 聊',about:'关于：{t}',send:'发送',msgPh:'写点什么…',chatNote:'私信只有你们两个人能看到。不要发密码、验证码或银行卡信息。',askPoster:'有问题？给发布者发私信',chatNone:'还没有消息，打个招呼吧。',fPayHint:'商品链接、缴费单位等（会公开显示）。收货地址等私人信息，请在私信里发给帮付人。'},
+en:{n2t:'Protect your privacy',n2p:'How-to-pay details are public. Send private details like your address or phone by message — only the other person sees them. Never share ID numbers, PINs or verification codes.',msgs:'Messages',chatBtn:'Message',inboxT:'My messages',toInbox:'All messages',inboxEmpty:'No messages yet. Tap “Message” on a card to chat with the poster.',chatWith:'Chat with {n}',about:'About: {t}',send:'Send',msgPh:'Write something…',chatNote:'Only the two of you can see this chat. Never send passwords, codes or card details.',askPoster:'Questions? Message the poster',chatNone:'No messages yet. Say hello.',fPayHint:'Product link, who to pay, etc. (shown publicly). Send private details like your address to your donor in a message.'},
+es:{n2t:'Protege tu privacidad',n2p:'Los datos de pago son públicos. Envía datos privados como tu dirección o teléfono por mensaje: solo la otra persona los ve. Nunca compartas documentos, PIN ni códigos.',msgs:'Mensajes',chatBtn:'Mensaje',inboxT:'Mis mensajes',toInbox:'Todos los mensajes',inboxEmpty:'Aún no hay mensajes. Pulsa “Mensaje” en una tarjeta para hablar con quien la publicó.',chatWith:'Chat con {n}',about:'Sobre: {t}',send:'Enviar',msgPh:'Escribe algo…',chatNote:'Solo ustedes dos ven este chat. No envíes contraseñas, códigos ni datos de tarjetas.',askPoster:'¿Dudas? Escribe a quien lo publicó',chatNone:'Aún no hay mensajes. Saluda.',fPayHint:'Enlace del producto, a quién pagar, etc. (público). Los datos privados, como tu dirección, envíalos por mensaje a tu donante.'},
+ja:{n2t:'プライバシーを守る',n2p:'支払い方法は公開されます。住所や電話番号などはメッセージで送ってください。相手だけが見られます。身分証番号、暗証番号、認証コードは書かないでください。',msgs:'メッセージ',chatBtn:'メッセージ',inboxT:'メッセージ一覧',toInbox:'すべてのメッセージ',inboxEmpty:'まだメッセージはありません。カードの「メッセージ」を押すと投稿者と話せます。',chatWith:'{n} とのチャット',about:'対象：{t}',send:'送信',msgPh:'メッセージを入力…',chatNote:'このチャットは 2 人だけが見られます。パスワード、認証コード、カード情報は送らないでください。',askPoster:'質問は投稿者にメッセージで',chatNone:'まだメッセージはありません。あいさつしてみましょう。',fPayHint:'商品リンクや支払先など（公開されます）。住所などの個人情報はメッセージで支援者に送ってください。'},
+ko:{n2t:'개인정보 보호',n2p:'결제 방법은 공개됩니다. 주소나 전화번호 같은 개인 정보는 메시지로 보내세요. 상대방만 볼 수 있습니다. 주민번호, 비밀번호, 인증번호는 적지 마세요.',msgs:'메시지',chatBtn:'메시지',inboxT:'내 메시지',toInbox:'모든 메시지',inboxEmpty:'아직 메시지가 없습니다. 카드에서 “메시지”를 누르면 게시자와 대화할 수 있어요.',chatWith:'{n}님과 대화',about:'관련: {t}',send:'보내기',msgPh:'메시지를 입력하세요…',chatNote:'이 대화는 두 사람만 볼 수 있습니다. 비밀번호, 인증번호, 카드 정보는 보내지 마세요.',askPoster:'궁금한 점은 게시자에게 메시지로',chatNone:'아직 메시지가 없습니다. 인사해 보세요.',fPayHint:'상품 링크, 납부처 등 (공개됨). 주소 같은 개인 정보는 메시지로 후원자에게 보내세요.'}};
+for(const k in X4)Object.assign(T[k],X4[k]);
 const LOC={zh:'zh-CN',en:'en-US',es:'es-ES',ja:'ja-JP',ko:'ko-KR'};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -417,7 +457,7 @@ const r2=n=>Math.round((+n||0)*100)/100;
 const feeOf=p=>Math.max(0.01,r2(p*FEE));
 const money=n=>new Intl.NumberFormat(LOC[lang],{style:'currency',currency:'USD',currencyDisplay:'narrowSymbol'}).format(r2(n));
 const catOf=c=>LEGACY[c]||(CATS.includes(c)?c:'other');
-let db=null,me=null,myName='',admin=false,auth=null,items=[],names={},tab='open',busy=false,cur=null,feeHow='',feePP='',armed=null,payId=null;
+let db=null,me=null,myName='',admin=false,auth=null,items=[],names={},tab='open',busy=false,cur=null,feeHow='',feePP='',armed=null,payId=null,view='',chatId=null,chatDoc=null,chats=[],unChats=null,unChat=null,unMsgs=null,msgList=[];
 
 function applyLang(){
  document.documentElement.lang=LOC[lang];
@@ -431,6 +471,7 @@ function applyLang(){
  $('fCat').value=fc;if(nc)$('nCat').value=nc;
  authLabel();
  render();
+ if(typeof renderInbox==='function'){renderInbox();renderChat()}
 }
 function authLabel(){$('authBtn').textContent=t(me?'signOut':'signIn')}
 let aMode='in';
@@ -463,8 +504,9 @@ function card(i){
  if((i.status==='paid'||i.status==='claimed')&&mine)b+=`<button class="pri small" data-a="confirm" data-id="${id}">${esc(t('confirm'))}</button>`;
  if(i.status==='claimed'&&mine)b+=`<button class="ghost small" data-a="release" data-id="${id}">${esc(t('reopen'))}</button>`;
  if(admin&&(i.status==='paid'||i.status==='done')&&!i.feeOk)b+=`<button class="ghost small" data-a="feeok" data-id="${id}">${esc(t('feeOk'))}</button>`;
+ b+=`<button class="ghost small" data-a="chat" data-id="${id}">${esc(t(mine?'msgs':'chatBtn'))}</button>`;
  if((mine&&i.status!=='done')||admin)b+=`<button class="ghost small" data-a="del" data-id="${id}">${esc(t('del'))}</button>`;
- if(helper||mine||admin)pay=`<div class="pay"><b>${esc(t('payLabel'))}</b>${linkify(i.pay)}${i.contact?`\n<b>${esc(t('contact'))}</b>${esc(i.contact)}`:''}</div>`;
+ if(helper||mine||admin)pay=`<div class="pay"><b>${esc(t('payLabel'))}</b>${linkify(i.pay)}</div>`;
  else if(i.status==='open')pay=`<div class="meta">${esc(t('reveal'))}</div>`;
  if(i.helper&&i.status!=='open')extra+=`<div class="meta">${esc(t('helper'))}${helper?esc(t('you')):esc(i.helperName||t('someone'))}</div>`;
  if((helper||admin)&&(i.status==='paid'||i.status==='done'))extra+=`<div class="meta">${esc(t(i.feeOk?'feeConfd':i.feePaid?'feeRepd':'feeNot'))}</div>`;
@@ -512,7 +554,7 @@ function renderPay(){
  <div class="sum"><div><span>${esc(t('pItem'))}</span><span>${esc(money(p))}</span></div><div><span>${esc(t('pFee'))}</span><span>${esc(money(f))}</span></div><div class="tot"><span>${esc(t('pTotal'))}</span><span>${esc(money(p+f))}</span></div></div>`;
  if(i.status==='open'&&!mine)h+=`<button class="pri" type="button" data-a="claim" data-id="${id}">${esc(t('claim'))}</button>`;
  else if(i.status==='claimed'&&helper){
-  h+=`<div class="step"><h3>${esc(t('step1'))}</h3>${l1?`<a class="ppb" href="${esc(l1)}" target="_blank" rel="noopener">${esc(t('ppBtn',{x:money(p)}))}</a>`:`<p class="meta">${esc(t('step1None'))}</p>`}${i.pay||i.contact?`<div class="pay">${linkify(i.pay)}${i.contact?`\n<b>${esc(t('contact'))}</b>${esc(i.contact)}`:''}</div>`:''}</div>
+  h+=`<div class="step"><h3>${esc(t('step1'))}</h3>${l1?`<a class="ppb" href="${esc(l1)}" target="_blank" rel="noopener">${esc(t('ppBtn',{x:money(p)}))}</a>`:`<p class="meta">${esc(t('step1None'))}</p>`}${i.pay?`<div class="pay">${linkify(i.pay)}</div>`:''}<button class="ghost small" type="button" data-a="chat" data-id="${id}">${esc(t('askPoster'))}</button></div>
   <div class="step"><h3>${esc(t('step2'))}</h3>${l2?`<a class="ppb" href="${esc(l2)}" target="_blank" rel="noopener">${esc(t('ppFeeBtn',{f:money(f)}))}</a>`:''}${feeHow?`<div class="pay">${linkify(feeHow)}</div>`:''}${!l2&&!feeHow?`<p class="meta">${esc(t('pFeeNone'))}</p>`:''}</div>
   <div class="step"><h3>${esc(t('step3'))}</h3>${l2||feeHow?`<label class="chk"><input id="ppFee" type="checkbox"${ck?' checked':''}><span>${esc(t('pFeeChk',{f:money(f)}))}</span></label>`:''}<button class="pri" type="button" data-a="markpaid" data-id="${id}">${esc(t('pOk'))}</button></div>
   <p class="meta">${esc(t('ppNote'))}</p>`;
@@ -520,13 +562,75 @@ function renderPay(){
  B.innerHTML=h;
 }
 function route(){
- const m=location.hash.match(/^#pay-([A-Za-z0-9_-]{1,64})$/);payId=m?m[1]:null;
- document.body.classList.toggle('paying',!!payId);
- if(payId){renderPay();scrollTo(0,0)}
+ const h=location.hash,mp=h.match(/^#pay-([A-Za-z0-9]{1,64})$/),mc=h.match(/^#chat-([A-Za-z0-9]{1,64}_[A-Za-z0-9]{1,128})$/);
+ payId=mp?mp[1]:null;
+ const nc=mc?mc[1]:null;
+ view=mp?'pay':mc?'chat':h==='#messages'?'inbox':'';
+ document.body.classList.toggle('sub',!!view);
+ $('payPage').hidden=view!=='pay';$('inboxPage').hidden=view!=='inbox';$('chatPage').hidden=view!=='chat';
+ if(nc!==chatId)openChat(nc);
+ renderPay();renderInbox();renderChat();
+ if(view)scrollTo(0,0);
+}
+const nameOf=(c,who)=>who===c.poster?(c.posterName||t('anon')):(c.donorName||t('someone'));
+const unread=c=>c.lastFrom!==me&&(+c.at||0)>(+(c.readBy||{})[me]||0);
+function renderMsgBtn(){const n=chats.filter(unread).length;$('msgBtn').hidden=!me;$('msgBtn').textContent=t('msgs')+(n?` (${n})`:'')}
+function renderInbox(){
+ renderMsgBtn();
+ if(view!=='inbox')return;
+ const l=[...chats].sort((a,b)=>(b.at||0)-(a.at||0));
+ $('inboxBody').innerHTML=!me?`<p>${esc(t('needSignIn'))}</p>`:l.length?l.map(c=>`<button type="button" class="inb${unread(c)?' un':''}" data-a="openchat" data-id="${esc(c.id)}"><b>${esc(nameOf(c,me===c.poster?c.donor:c.poster))}</b><span>${esc(t('about',{t:c.title}))}</span><small>${esc(c.last||'')}</small><em>${esc(ago(+c.at||0))}</em></button>`).join(''):`<p class="meta">${esc(t('inboxEmpty'))}</p>`;
+}
+function watchChats(){
+ if(unChats){unChats();unChats=null}chats=[];
+ if(me)unChats=db.collection('chats').where('members','array-contains',me).onSnapshot(s=>{chats=s.docs.map(d=>({id:d.id,...d.data()}));renderInbox();renderChat()},()=>{});
+ renderInbox();
+}
+function openChat(id){
+ if(unChat){unChat();unChat=null}if(unMsgs){unMsgs();unMsgs=null}
+ chatId=id;chatDoc=null;msgList=[];
+ if(!id||!db||!me)return;
+ const ref=db.doc('chats/'+id);
+ unChat=ref.onSnapshot(s=>{
+  chatDoc=s.exists?s.data():null;
+  if(chatDoc&&!unMsgs)unMsgs=ref.collection('messages').orderBy('at').limitToLast(200).onSnapshot(m=>{msgList=m.docs.map(d=>d.data());renderChat(true)},()=>{});
+  if(chatDoc&&view==='chat'&&unread(chatDoc))ref.update({['readBy.'+me]:Date.now()}).catch(()=>{});
+  renderChat();
+ },()=>{});
+}
+function renderChat(scroll){
+ if(view!=='chat')return;
+ if(!me){$('chatT').textContent=t('needSignIn');$('msgs').innerHTML='';return}
+ const nid=(chatId||'').split('_')[0],n=items.find(x=>x.id===nid),c=chatDoc;
+ const poster=c?c.poster:n?.by,title=c?c.title:(n?n.title:'');
+ const other=me===poster?(c?.donorName||t('someone')):(c?(c.posterName||t('anon')):(n?(n.anon?t('anon'):(n.byName||t('someone'))):''));
+ $('chatT').textContent=t('chatWith',{n:other});
+ $('chatAbout').innerHTML=title?`<button type="button" class="ghost small" data-a="${n?'gopay':'home'}" data-id="${esc(nid)}">${esc(t('about',{t:title}))}</button>`:'';
+ const box=$('msgs'),atEnd=box.scrollHeight-box.scrollTop-box.clientHeight<40;
+ box.innerHTML=msgList.length?msgList.map(m=>`<div class="bub ${m.from===me?'me':'them'}">${linkify(m.text)}<small>${esc(ago(+m.at||0))}</small></div>`).join(''):`<p class="meta">${esc(t('chatNone'))}</p>`;
+ if(scroll||atEnd)box.scrollTop=box.scrollHeight;
+}
+async function sendMsg(){
+ const text=$('msgIn').value.trim();if(!text||!me||!db||!chatId)return;
+ const ref=db.doc('chats/'+chatId),now=Date.now();
+ $('msgSend').disabled=true;
+ try{
+  if(!chatDoc){
+   const n=items.find(x=>x.id===chatId.split('_')[0]);if(!n||n.by===me)throw 0;
+   await ref.set({need:n.id,title:String(n.title).slice(0,60),poster:n.by,donor:me,posterName:n.anon?'':(n.byName||''),donorName:myName.slice(0,100),members:[n.by,me],at:now,last:text.slice(0,200),lastFrom:me,readBy:{[me]:now}});
+  }else await ref.update({last:text.slice(0,200),lastFrom:me,at:now,['readBy.'+me]:now});
+  await ref.collection('messages').add({from:me,text,at:now});
+  $('msgIn').value='';
+ }catch(e){toast(t('tFail'))}
+ finally{$('msgSend').disabled=false}
 }
 
 async function act(a,id){
  if(a==='post')return openPost();
+ if(a==='home'){location.hash='';return}
+ if(a==='inbox'){if(!me)return signIn();location.hash='messages';return}
+ if(a==='openchat'){location.hash='chat-'+id;return}
+ if(a==='chat'){if(!me)return signIn();const n=items.find(x=>x.id===id);if(n&&n.by===me){location.hash='messages';return}location.hash='chat-'+id+'_'+me;return}
  if(!db)return toast(t('tConn'));
  if(!me)return signIn();
  if(busy)return;
@@ -581,12 +685,14 @@ $('browseBtn').onclick=()=>{tab='open';syncTabs();$('list').scrollIntoView({beha
 $('cancel').onclick=()=>$('dlg').close();
 $('cancel2').onclick=()=>$('dlg2').close();
 $('ppBack').onclick=()=>{location.hash=''};
+$('sendForm').addEventListener('submit',e=>{e.preventDefault();sendMsg()});
+$('msgIn').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();sendMsg()}});
 addEventListener('hashchange',route);
 
 $('form').addEventListener('submit',async e=>{
  e.preventDefault();
  const price=r2(parseFloat($('nPrice').value));
- const d={title:$('nTitle').value.trim(),price,currency:'USD',cat:$('nCat').value,story:$('nStory').value.trim(),pay:$('nPay').value.trim(),paypal:$('nPaypal').value.trim(),contact:$('nContact').value.trim(),anon:$('nAnon').checked,by:me,byName:$('nAnon').checked?'':myName,status:'open',helper:null,at:Date.now()};
+ const d={title:$('nTitle').value.trim(),price,currency:'USD',cat:$('nCat').value,story:$('nStory').value.trim(),pay:$('nPay').value.trim(),paypal:$('nPaypal').value.trim(),anon:$('nAnon').checked,by:me,byName:$('nAnon').checked?'':myName,status:'open',helper:null,at:Date.now()};
  if(!d.title||!d.story||!(d.pay||d.paypal)||!(price>0)){$('err').textContent=t('errFill');return}
  if(d.paypal&&!ppLink(d.paypal,1,'')){$('err').textContent=t('errPaypal');return}
  if(!db||!me){$('err').textContent=t('errLogin');return}
@@ -625,14 +731,14 @@ else{
   $('admin').hidden=!admin;
   $('who').textContent=u?(myName||u.email||''):'';
   $('myId').textContent=u?t('yourId',{id:u.uid}):'';
-  authLabel();render();
+  authLabel();render();watchChats();route();
  });
  db.doc('settings/fee').onSnapshot(s=>{const d=s.exists?s.data():{};feeHow=d.how||'';feePP=d.paypal||'';if(document.activeElement!==$('feeHow'))$('feeHow').value=feeHow;if(document.activeElement!==$('feePP'))$('feePP').value=feePP;renderPay()},()=>{});
  db.collection('needs').onSnapshot(s=>{
   clearTimeout(timer);
   items=s.docs.map(d=>({id:d.id,...d.data()}));
   $('status').textContent=items.length?t('count',{n:items.length}):'';
-  render();
+  render();renderChat();
  },()=>{clearTimeout(timer);$('status').textContent=t('loadFail')});
 }
 }
